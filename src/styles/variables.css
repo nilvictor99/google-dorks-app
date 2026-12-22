@@ -1,0 +1,24 @@
+:root {
+  --primary: #00ff41;
+  --primary-soft: #00c433;
+  --accent: #00d9ff;
+  --background: #0d1117;
+  --surface: #161b22;
+  --surface-raised: #1b232d;
+  --text: #e6edf3;
+  --text-muted: #8b949e;
+  --danger: #ff5c5c;
+  --warning: #ffb340;
+  --success: #00ff41;
+  --border: rgba(230, 237, 243, 0.1);
+  --border-accent: rgba(0, 255, 65, 0.34);
+  --radius-card: 14px;
+  --radius-control: 9px;
+  --target-size: 24px;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}

@@ -12,6 +12,7 @@ import {
   Shield,
   SlidersHorizontal,
   Terminal,
+  Target,
 } from 'lucide-react';
 
 const links = [
@@ -21,6 +22,7 @@ const links = [
   { to: '/examples', label: 'Ejemplos', icon: LayoutGrid },
   { to: '/engines', label: 'Buscadores', icon: Radar },
   { to: '/defensive', label: 'Defensivo', icon: Shield },
+  { to: '/canary', label: 'Canary Tokens', icon: Target },
   { to: '/history', label: 'Historial', icon: History },
   { to: '/about', label: 'Legal', icon: Scale },
 ];

@@ -1,21 +1,23 @@
 #!/bin/sh
 set -eu
 
-# Dorks Lab — iniciación completa de la app (adaptado de shell-kit start-app.sh).
+# Dorks Lab — iniciación completa con autogestión de puertos.
 # Uso:
 #   sh start.sh                   # menú interactivo (default: dev)
-#   sh start.sh --dev             # servidor de desarrollo
+#   sh start.sh --dev             # servidor de desarrollo (busca puerto libre)
 #   sh start.sh --build           # build de producción en dist/
 #   sh start.sh --preview         # sirve dist/ (lo construye si falta)
 #   sh start.sh --install         # (re)instala dependencias
 #   sh start.sh --dry-run --dev   # muestra los comandos sin ejecutar
-# Códigos de salida: 0 ok, 1 uso, 2 dependencias/entorno, resto: fallo del child.
+#   sh start.sh --dev --port 3000 # fuerza puerto específico (si libre)
+# Códigos: 0 ok, 1 uso, 2 dependencias/entorno, 3 no hay puertos libres, resto: fallo child.
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 
 DRY=0
 PM=""
 ACTION=""
+FORCE_PORT=""
 
 sk_log() { printf '%s\n' "$*"; }
 sk_err() { printf '%s\n' "$*" >&2; }
@@ -31,7 +33,7 @@ sk_run_in() {
   fi
 }
 
-usage() { sed -n '4,12p' "$0"; exit "${1:-0}"; }
+usage() { sed -n '4,14p' "$0"; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -44,6 +46,10 @@ while [ $# -gt 0 ]; do
       [ "$#" -ge 2 ] || { sk_err "--pm requiere npm|pnpm|yarn|bun"; exit 1; }
       PM=$2; shift 2 ;;
     --pm=*) PM=${1#--pm=}; shift ;;
+    --port)
+      [ "$#" -ge 2 ] || { sk_err "--port requiere un número"; exit 1; }
+      FORCE_PORT=$2; shift 2 ;;
+    --port=*) FORCE_PORT=${1#--port=}; shift ;;
     -h|--help) usage 0 ;;
     *) sk_err "Opción desconocida: $1"; usage 1 ;;
   esac
@@ -89,6 +95,66 @@ if ! command -v "$PM" >/dev/null 2>&1; then
   exit 2
 fi
 
+# ── Puerto: busca uno libre ──
+DEFAULT_PORT=5173
+MAX_PORT=5200  # límite superior para no deambular indefinidamente
+
+is_port_free() {
+  _p=$1
+  # Comprueba si hay algo escuchando en el puerto (TCP)
+  # Usa ss (moderno) o netstat (legacy) o /proc/net/tcp (Linux)
+  if command -v ss >/dev/null 2>&1; then
+    ss -ltn 2>/dev/null | grep -q ":${_p} " && return 1 || return 0
+  elif command -v netstat >/dev/null 2>&1; then
+    netstat -ltn 2>/dev/null | grep -q ":${_p} " && return 1 || return 0
+  elif [ -r /proc/net/tcp ]; then
+    # /proc/net/tcp usa hex para puerto local
+    _hex=$(printf '%04X' "$_p")
+    grep -q ":${_hex}" /proc/net/tcp && return 1 || return 0
+  else
+    # Fallback: intenta abrir socket con timeout (bash/socat/nc no garantizados)
+    # Asumimos libre si no podemos verificar
+    return 0
+  fi
+}
+
+find_free_port() {
+  _start=${1:-$DEFAULT_PORT}
+  _end=${2:-$MAX_PORT}
+  _p=$_start
+  while [ "$_p" -le "$_end" ]; do
+    if is_port_free "$_p"; then
+      printf '%s' "$_p"
+      return 0
+    fi
+    _p=$((_p + 1))
+  done
+  return 1
+}
+
+PORT=""
+if [ -n "$FORCE_PORT" ]; then
+  # Validar que sea número
+  case "$FORCE_PORT" in
+    ''|*[!0-9]*) sk_err "Puerto inválido: $FORCE_PORT"; exit 1 ;;
+  esac
+  if is_port_free "$FORCE_PORT"; then
+    PORT=$FORCE_PORT
+    sk_log "Puerto forzado libre: $PORT"
+  else
+    sk_err "Puerto forzado $FORCE_PORT ya está en uso."
+    exit 3
+  fi
+else
+  PORT=$(find_free_port "$DEFAULT_PORT" "$MAX_PORT") || {
+    sk_err "No hay puertos libres en rango $DEFAULT_PORT-$MAX_PORT"
+    exit 3
+  }
+  if [ "$PORT" != "$DEFAULT_PORT" ]; then
+    sk_log "Puerto $DEFAULT_PORT ocupado → usando $PORT"
+  fi
+fi
+
 sk_ensure_deps() {
   if [ -d "$SCRIPT_DIR/node_modules" ]; then
     return 0
@@ -101,7 +167,8 @@ run_action() {
   case "$1" in
     dev)
       sk_ensure_deps
-      sk_run_in "$SCRIPT_DIR" "$PM" run dev
+      sk_log "Iniciando Vite en puerto $PORT…"
+      sk_run_in "$SCRIPT_DIR" "$PM" run dev -- --port "$PORT" --host
       ;;
     build)
       sk_ensure_deps
@@ -113,7 +180,9 @@ run_action() {
         sk_log "No existe dist/; construyendo primero…"
         sk_run_in "$SCRIPT_DIR" "$PM" run build
       fi
-      sk_run_in "$SCRIPT_DIR" "$PM" run preview
+      # preview también respeta puerto
+      sk_log "Sirviendo preview en puerto $PORT…"
+      sk_run_in "$SCRIPT_DIR" "$PM" run preview -- --port "$PORT" --host
       ;;
     install)
       sk_run_in "$SCRIPT_DIR" "$PM" install
@@ -144,4 +213,5 @@ fi
 sk_log "==> dorks-lab start"
 sk_log "   proyecto: $SCRIPT_DIR"
 sk_log "   acción:   $ACTION ($PM)"
+sk_log "   puerto:   $PORT"
 run_action "$ACTION"

@@ -10,6 +10,7 @@ import Examples from './pages/Examples';
 import Engines from './pages/Engines';
 import History from './pages/History';
 import Defensive from './pages/Defensive';
+import CanaryTokens from './pages/CanaryTokens';
 import About from './pages/About';
 import NotFound from './pages/NotFound';
 
@@ -48,6 +49,7 @@ export default function App() {
           <Route path="/engines" element={<Engines />} />
           <Route path="/history" element={<History />} />
           <Route path="/defensive" element={<Defensive />} />
+          <Route path="/canary" element={<CanaryTokens />} />
           <Route path="/about" element={<About />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

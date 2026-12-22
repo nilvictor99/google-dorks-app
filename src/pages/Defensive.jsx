@@ -1,4 +1,5 @@
-import { ExternalLink, ShieldCheck } from 'lucide-react';
+import { ExternalLink, ShieldCheck, Target, ArrowRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import CopyButton from '../components/CopyButton/CopyButton';
 import Tutorial from '../components/Tutorial/Tutorial';
@@ -78,6 +79,33 @@ export default function Defensive() {
       </section>
 
       <Tutorial />
+
+      <section className="panel panel-accent p-5 sm:p-6" aria-labelledby="canary-titulo">
+        <h2 id="canary-titulo" className="flex items-center gap-2 text-xl font-semibold">
+          <Target size={21} className="text-[var(--primary)]" aria-hidden="true" /> Canary Tokens: tripwires para tus archivos
+        </h2>
+        <p className="mt-3 text-sm text-muted">
+          Complementa tus auditorías con <strong>Canary Tokens</strong> (canarytokens.org): archivos y enlaces que
+          "avisan" por email cuando alguien los abre. Detectan accesos no autorizados a documentos, carpetas y
+          credenciales sin instalar nada.
+        </p>
+        <ul className="mt-3 space-y-2 text-sm text-muted">
+          <li>• <strong>Word/PDF/Excel</strong> con plantilla remota → alerta al abrir (requiere "Habilitar contenido").</li>
+          <li>• <strong>Webhook / QR</strong> → registra visita en email, chat, cartelería física.</li>
+          <li>• <strong>Credenciales falsas</strong> (AWS, GitHub, DNS) → avisan si un atacante las prueba.</li>
+        </ul>
+        <div className="mt-4 flex gap-2">
+          <Link to="/canary" className="btn btn-primary">
+            <Target size={17} aria-hidden="true" /> Ver guía completa
+          </Link>
+          <a className="btn" href="https://canarytokens.org/generate" target="_blank" rel="noopener noreferrer">
+            <ArrowRight size={17} aria-hidden="true" /> Crear token gratis
+          </a>
+        </div>
+        <p className="mt-3 text-xs text-[var(--warning)]">
+          ⚠️ Solo en activos propios o con autorización. Rastrear personas sin consentimiento es ilegal.
+        </p>
+      </section>
 
       <section className="panel p-5 sm:p-6" aria-labelledby="proteccion-titulo">
         <h2 id="proteccion-titulo" className="flex items-center gap-2 text-xl font-semibold">

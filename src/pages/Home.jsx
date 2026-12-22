@@ -9,6 +9,7 @@ import {
   Radar,
   Search,
   Shield,
+  Target,
 } from 'lucide-react';
 import QueryDisplay from '../components/QueryDisplay/QueryDisplay';
 
@@ -17,6 +18,7 @@ const features = [
   { icon: BookOpen, title: 'Catálogo de operadores', text: 'Sintaxis, ejemplos y caso de uso de cada operador.', to: '/operators' },
   { icon: Code2, title: 'Ejemplos prácticos', text: 'Seis casos de uso explicados y listos para copiar.', to: '/examples' },
   { icon: Radar, title: 'Buscadores pentest', text: '20 motores OSINT y threat intel con acceso directo.', to: '/engines' },
+  { icon: Target, title: 'Canary Tokens', text: 'Tripwires digitales: archivos que avisan al abrirse.', to: '/canary' },
   { icon: History, title: 'Historial local', text: 'Tus búsquedas se guardan solo en este navegador.', to: '/history' },
   { icon: Shield, title: 'Modo defensivo', text: 'Comprueba qué expone tu propia organización.', to: '/defensive' },
   { icon: AlertTriangle, title: 'Guía legal y ética', text: 'Límites, buenas prácticas y cómo reportar hallazgos.', to: '/about' },
